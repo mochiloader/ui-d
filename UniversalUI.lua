@@ -4868,6 +4868,14 @@ do
     Breadcrumb.TextSize = 9
     PageHost.Position = UDim2.fromOffset(0, 84)
     PageHost.Size = UDim2.new(1, 0, 1, -144)
+    -- One opaque surface beneath every section, including the spaces between cards.
+    PageHost.BackgroundTransparency = 0
+    PageHost.BackgroundColor3 = T.MainBG
+    PageHost.ClipsDescendants = true
+    Corner(PageHost, 17)
+    BindTheme(function()
+        if PageHost.Parent then PageHost.BackgroundColor3 = T.MainBG; PageHost.BackgroundTransparency = 0 end
+    end)
     BrandTitle.Text = "Mochi"
     BrandSub.Text = "YOUR LITTLE WORKSPACE"
     __KZ_QOL.NavCaption.Text = "EXPLORE"
@@ -4993,79 +5001,6 @@ for card in pairs(__KZ_SectionControls) do
     local heading = card:FindFirstChild("SectionHeading")
     if heading then __KZ_QOL.Collapsible(card, heading) end
 end
--- Keep icon shelf temporaries out of the main chunk register budget.
-;(function()
-    local tab = __KZ_CreateTab({Name = "Icons", Icon = "lucide:palette", Order = 998})
-    local page = tab._page
-    local system = __KZ_Cozy.IconSystem
-    local card = Section(page, "Your icon shelf", "Pick a pack, search an icon, then select it to copy its name.")
-    local provider, query = "lucide", ""
-    local refresh
-    local labels = {}
-    for _, source in ipairs(system.Sources) do table.insert(labels, source.Name) end
-    local chosen = "lucide:house"
-    local selected = Textbox(page, card, "Selected icon", "provider:icon-name", chosen, function(value) chosen = value end)
-    local sourceLabel = __KZ_Label(card, page, "")
-    local status = __KZ_Label(card, page, "")
-    Dropdown(page, card, "Icon collection", labels, "Lucide", function(value)
-        for _, source in ipairs(system.Sources) do
-            if source.Name == value then
-                provider = source.Id
-                sourceLabel.SetValue(nil, source.Mode .. " · " .. source.URL)
-            end
-        end
-        if refresh then refresh() end
-    end)
-    Textbox(page, card, "Search icons", "Try heart, gear, or house...", "", function(value) query = value; if refresh then refresh() end end)
-    local grid = New("Frame", {Parent = card, Name = "IconGrid", Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1})
-    New("UIGridLayout", {Parent = grid, CellSize = UDim2.fromOffset(126, 78), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder})
-    refresh = function()
-        for _, child in ipairs(grid:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
-        local icons = system.List(provider, query)
-        status.SetValue(nil, #icons > 0 and (tostring(#icons) .. " icons · select to copy") or "No imported icons in this pack yet. Register a Roblox image with UI.IconRegistry.Register.")
-        for index, key in ipairs(icons) do
-            local tile = New("TextButton", {Parent = grid, LayoutOrder = index, BackgroundColor3 = T.ControlBG,
-                BackgroundTransparency = .12, Text = "", AutoButtonColor = false})
-            Corner(tile, 10)
-            local image = New("ImageLabel", {Parent = tile, AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, 12),
-                Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, ImageColor3 = T.TextMain})
-            local available = system.Apply(image, key)
-            if not available then
-                New("TextLabel", {Parent = image, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-                    Text = "◇", TextSize = 24, Font = Enum.Font.Gotham, TextColor3 = T.TextSub})
-            end
-            New("TextLabel", {Parent = tile, Position = UDim2.fromOffset(5, 46), Size = UDim2.new(1, -10, 0, 24),
-                BackgroundTransparency = 1, Text = key:match(":(.+)$") or key, Font = Enum.Font.GothamMedium,
-                TextSize = 10, TextColor3 = T.TextSub, TextTruncate = Enum.TextTruncate.AtEnd})
-            tile.MouseButton1Click:Connect(function()
-                chosen = key
-                selected.Set(key, false)
-                if type(setclipboard) == "function" then
-                    local ok = pcall(setclipboard, key)
-                    Toast(ok and "Icon copied" or "Icon selected", key, 2)
-                else Toast("Icon selected", key .. " · copy it from the field above.", 3) end
-            end)
-            tile.MouseEnter:Connect(function() Tween(tile, .12, {BackgroundColor3 = T.ElementHoverBG}) end)
-            tile.MouseLeave:Connect(function() Tween(tile, .12, {BackgroundColor3 = T.ControlBG}) end)
-        end
-    end
-    sourceLabel.SetValue(nil, "Bundled · https://lucide.dev/icons/")
-    Button(page, card, "Copy collection link", false, function()
-        for _, source in ipairs(system.Sources) do if source.Id == provider then
-            if type(setclipboard) == "function" then pcall(setclipboard, source.URL) end
-            Toast(source.Name, source.URL, 5)
-        end end
-    end)
-    local credits = Section(page, "Made with good company", "Icons keep their source names and creator credits.")
-    __KZ_Label(credits, page, "Lucide contributors · ISC | Tailwind Labs / Heroicons · MIT")
-    __KZ_Label(credits, page, "Font Awesome free solid icons · CC BY 4.0 | Iconsax sample via SVG Repo · CC0 listing")
-    __KZ_Label(credits, page, "Flaticon, SVG Repo and ff0l: import your licensed image assets with their credits.")
-    if system.Atlas == "" then __KZ_Label(credits, page, "For full icon rendering, supply UI options IconAtlas with the uploaded assets/mochi-icons.png image ID.") end
-    refresh()
-    BindTheme(function() if grid.Parent then refresh() end end)
-end)()
-
 -- Default pages
 __KZ_Cozy.NavIcons, __KZ_Cozy.IconLookup = {}, {}
 __KZ_Cozy.IconAtlas = __KZ_Cozy.Asset("mochi-lucide-v2.png")
