@@ -4993,7 +4993,8 @@ for card in pairs(__KZ_SectionControls) do
     local heading = card:FindFirstChild("SectionHeading")
     if heading then __KZ_QOL.Collapsible(card, heading) end
 end
-do
+-- Keep icon shelf temporaries out of the main chunk register budget.
+;(function()
     local tab = __KZ_CreateTab({Name = "Icons", Icon = "lucide:palette", Order = 998})
     local page = tab._page
     local system = __KZ_Cozy.IconSystem
@@ -5063,7 +5064,7 @@ do
     if system.Atlas == "" then __KZ_Label(credits, page, "For full icon rendering, supply UI options IconAtlas with the uploaded assets/mochi-icons.png image ID.") end
     refresh()
     BindTheme(function() if grid.Parent then refresh() end end)
-end
+end)()
 
 -- Default pages
 __KZ_Cozy.NavIcons, __KZ_Cozy.IconLookup = {}, {}
