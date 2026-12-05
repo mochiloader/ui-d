@@ -1,0 +1,562 @@
+[
+  {
+    "provider": "lucide",
+    "name": "house",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/house.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 0,
+    "y": 0,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "crosshair",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/crosshair.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 64,
+    "y": 0,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "hand",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/hand.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 128,
+    "y": 0,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "footprints",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/footprints.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 192,
+    "y": 0,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "user-round",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/user-round.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 256,
+    "y": 0,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "atom",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/atom.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 320,
+    "y": 0,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "eye",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/eye.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 384,
+    "y": 0,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "shield",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/shield.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 448,
+    "y": 0,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "zap",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/zap.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 0,
+    "y": 64,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "cat",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cat.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 64,
+    "y": 64,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "boxes",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/boxes.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 128,
+    "y": 64,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "globe",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/globe.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 192,
+    "y": 64,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "settings-2",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/settings-2.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 256,
+    "y": 64,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "search",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/search.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 320,
+    "y": 64,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "x",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/x.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 384,
+    "y": 64,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "minus",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/minus.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 448,
+    "y": 64,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "chevron-right",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/chevron-right.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 0,
+    "y": 128,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "paw-print",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/paw-print.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 64,
+    "y": 128,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "code-xml",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/code-xml.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 128,
+    "y": 128,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "swords",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/swords.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 192,
+    "y": 128,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "users",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/users.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 256,
+    "y": 128,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "scan-eye",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/scan-eye.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 320,
+    "y": 128,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "person-standing",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/user-round.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 384,
+    "y": 128,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "navigation",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/navigation.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 448,
+    "y": 128,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "sliders-horizontal",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/sliders-horizontal.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 0,
+    "y": 192,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "info",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/info.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 64,
+    "y": 192,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "heart",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/heart.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 128,
+    "y": 192,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "activity",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/activity.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 192,
+    "y": 192,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "palette",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/palette.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 256,
+    "y": 192,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "chevron-down",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/chevron-down.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 320,
+    "y": 192,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "panel-left",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/panel-left.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 384,
+    "y": 192,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "pin",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/pin.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 448,
+    "y": 192,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "rotate-ccw",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/rotate-ccw.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 0,
+    "y": 256,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "check",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/check.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 64,
+    "y": 256,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "bell",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/bell.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 128,
+    "y": 256,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "sparkles",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/sparkles.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 192,
+    "y": 256,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "layers",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/layers.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 256,
+    "y": 256,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "layout-grid",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/layout-grid.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 320,
+    "y": 256,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "keyboard",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/keyboard.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 384,
+    "y": 256,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "copy",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/copy.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 448,
+    "y": 256,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "external-link",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/external-link.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 0,
+    "y": 320,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "sun",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/sun.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 64,
+    "y": 320,
+    "size": 64
+  },
+  {
+    "provider": "lucide",
+    "name": "moon",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/moon.svg",
+    "credit": "Lucide contributors",
+    "license": "ISC",
+    "x": 128,
+    "y": 320,
+    "size": 64
+  },
+  {
+    "provider": "heroicons",
+    "name": "squares-2x2",
+    "url": "https://raw.githubusercontent.com/tailwindlabs/heroicons/master/optimized/24/outline/squares-2x2.svg",
+    "credit": "Tailwind Labs",
+    "license": "MIT",
+    "x": 192,
+    "y": 320,
+    "size": 64
+  },
+  {
+    "provider": "heroicons",
+    "name": "adjustments-horizontal",
+    "url": "https://raw.githubusercontent.com/tailwindlabs/heroicons/master/optimized/24/outline/adjustments-horizontal.svg",
+    "credit": "Tailwind Labs",
+    "license": "MIT",
+    "x": 256,
+    "y": 320,
+    "size": 64
+  },
+  {
+    "provider": "heroicons",
+    "name": "swatch",
+    "url": "https://raw.githubusercontent.com/tailwindlabs/heroicons/master/optimized/24/outline/swatch.svg",
+    "credit": "Tailwind Labs",
+    "license": "MIT",
+    "x": 320,
+    "y": 320,
+    "size": 64
+  },
+  {
+    "provider": "heroicons",
+    "name": "bookmark",
+    "url": "https://raw.githubusercontent.com/tailwindlabs/heroicons/master/optimized/24/outline/bookmark.svg",
+    "credit": "Tailwind Labs",
+    "license": "MIT",
+    "x": 384,
+    "y": 320,
+    "size": 64
+  },
+  {
+    "provider": "heroicons",
+    "name": "command-line",
+    "url": "https://raw.githubusercontent.com/tailwindlabs/heroicons/master/optimized/24/outline/command-line.svg",
+    "credit": "Tailwind Labs",
+    "license": "MIT",
+    "x": 448,
+    "y": 320,
+    "size": 64
+  },
+  {
+    "provider": "heroicons",
+    "name": "cursor-arrow-rays",
+    "url": "https://raw.githubusercontent.com/tailwindlabs/heroicons/master/optimized/24/outline/cursor-arrow-rays.svg",
+    "credit": "Tailwind Labs",
+    "license": "MIT",
+    "x": 0,
+    "y": 384,
+    "size": 64
+  },
+  {
+    "provider": "fontawesome",
+    "name": "heart",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/heart.svg",
+    "credit": "Font Awesome by Dave Gandy",
+    "license": "CC BY 4.0",
+    "x": 64,
+    "y": 384,
+    "size": 64
+  },
+  {
+    "provider": "fontawesome",
+    "name": "star",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/star.svg",
+    "credit": "Font Awesome by Dave Gandy",
+    "license": "CC BY 4.0",
+    "x": 128,
+    "y": 384,
+    "size": 64
+  },
+  {
+    "provider": "fontawesome",
+    "name": "gear",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/gear.svg",
+    "credit": "Font Awesome by Dave Gandy",
+    "license": "CC BY 4.0",
+    "x": 192,
+    "y": 384,
+    "size": 64
+  },
+  {
+    "provider": "fontawesome",
+    "name": "wand-magic-sparkles",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/wand-magic-sparkles.svg",
+    "credit": "Font Awesome by Dave Gandy",
+    "license": "CC BY 4.0",
+    "x": 256,
+    "y": 384,
+    "size": 64
+  },
+  {
+    "provider": "fontawesome",
+    "name": "layer-group",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/layer-group.svg",
+    "credit": "Font Awesome by Dave Gandy",
+    "license": "CC BY 4.0",
+    "x": 320,
+    "y": 384,
+    "size": 64
+  },
+  {
+    "provider": "fontawesome",
+    "name": "bolt",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/bolt.svg",
+    "credit": "Font Awesome by Dave Gandy",
+    "license": "CC BY 4.0",
+    "x": 384,
+    "y": 384,
+    "size": 64
+  },
+  {
+    "provider": "iconsax",
+    "name": "flash-1",
+    "url": "https://www.svgrepo.com/download/496194/flash-1.svg",
+    "credit": "Iconsax / SVG Repo",
+    "license": "CC0 1.0 (SVG Repo listing)",
+    "x": 448,
+    "y": 384,
+    "size": 64
+  }
+]

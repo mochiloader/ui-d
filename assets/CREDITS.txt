@@ -1,0 +1,29 @@
+Mochi Atelier icon atlas
+
+Lucide — Lucide Icons and Contributors
+https://lucide.dev/ | https://github.com/lucide-icons/lucide
+ISC license; see licenses/Lucide.txt. 43 curated icons.
+person-standing uses Lucide's user-round artwork under a semantic alias.
+
+Heroicons — Tailwind Labs, Inc.
+https://heroicons.com/ | https://github.com/tailwindlabs/heroicons
+MIT license; see licenses/Heroicons.txt. 6 curated outline icons.
+
+Font Awesome Free — Fonticons, Inc. / Dave Gandy
+https://fontawesome.com/ | https://github.com/FortAwesome/Font-Awesome
+CC BY 4.0 for SVG icons; see licenses/FontAwesome.txt.
+6 free solid icons from the 6.x branch, normalized to white for tinting.
+
+Iconsax — Vuesax / Iconsax, via SVG Repo
+https://app.iconsax.io/
+https://www.svgrepo.com/svg/496194/flash-1
+CC0 license indicated by the SVG Repo download page. One sample, flash-1,
+normalized to white. Source attribution is retained.
+
+All bundled icons were rasterized into a 64-pixel-cell atlas. Source URLs and
+cell rectangles are recorded in icons.json. Artwork was recolored white so
+Roblox ImageColor3 can tint it. The atlas PNG is embedded in UniversalUI.lua.
+
+Flaticon, SVG Repo and ff0l's Icon Library are available as catalog/import
+sources. No Flaticon artwork, ff0l fonts, or premium Font Awesome assets are
+redistributed in this package. User-imported assets retain their own licenses.
