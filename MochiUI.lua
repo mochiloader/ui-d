@@ -398,7 +398,7 @@ function MochiUI.CreateWindow(options)
 	local state = {
 		Brand = tostring(options.Brand or "Mochi"),
 		Title = tostring(options.Title or options.SubTitle or "Hub"),
-		ThemeName = Themes[options.Theme] and options.Theme or "Moonlit Mochi",
+		ThemeName = Themes[options.Theme] and options.Theme or "Winter Mode",
 		Columns = math.clamp(tonumber(options.Columns) or 2, 1, 3),
 		TabAlignment = options.TabAlignment or "Left",
 		ToggleKey = options.ToggleKey or Enum.KeyCode.RightControl,
@@ -435,8 +435,8 @@ function MochiUI.CreateWindow(options)
 
 	local T = {}
 	local function LoadPalette(name)
-		local palette = Themes[name] or Themes["Moonlit Mochi"]
-		state.ThemeName = Themes[name] and name or "Moonlit Mochi"
+		local palette = Themes[name] or Themes["Winter Mode"]
+		state.ThemeName = Themes[name] and name or "Winter Mode"
 		for k, v in pairs(palette) do
 			T[k] = v
 		end
