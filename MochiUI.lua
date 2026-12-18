@@ -15,7 +15,7 @@ if not LocalPlayer then
 end
 
 local MochiUI = {}
-MochiUI.Version = "3.2.0"
+MochiUI.Version = "3.4.0-winter-preview"
 
 local INTER_ASSET = 12187365364
 local Fonts = {
@@ -169,6 +169,31 @@ local Themes = {
 	},
 }
 
+Themes["Winter Mode"] = {
+	WindowBG = Color3.fromRGB(12, 23, 38),
+	ModalBG = Color3.fromRGB(18, 34, 52),
+	CardBG = Color3.fromRGB(17, 32, 49),
+	ViewportBG = Color3.fromRGB(13, 28, 44),
+	RowBG = Color3.fromRGB(23, 42, 61),
+	RowHoverBG = Color3.fromRGB(31, 57, 78),
+	PillBG = Color3.fromRGB(30, 52, 73),
+	PillHoverBG = Color3.fromRGB(42, 70, 93),
+	AccentTint = Color3.fromRGB(27, 65, 87),
+	Border = Color3.fromRGB(60, 93, 116),
+	RowBorder = Color3.fromRGB(40, 69, 91),
+	Divider = Color3.fromRGB(37, 61, 81),
+	Accent = Color3.fromRGB(151, 221, 247),
+	Accent2 = Color3.fromRGB(185, 195, 255),
+	AccentStrong = Color3.fromRGB(192, 238, 255),
+	OnAccent = Color3.fromRGB(13, 30, 45),
+	Online = Color3.fromRGB(139, 227, 209),
+	TextMain = Color3.fromRGB(235, 248, 255),
+	TextSub = Color3.fromRGB(157, 188, 209),
+	TextDim = Color3.fromRGB(108, 144, 170),
+	Knob = Color3.fromRGB(241, 253, 255),
+	Backdrop = Color3.fromRGB(5, 12, 22),
+}
+
 local function New(className, props)
 	local inst = Instance.new(className)
 	if inst:IsA("GuiObject") then
@@ -284,6 +309,81 @@ local function FormatDuration(seconds)
 	return string.format("%02dm %02ds", m, s)
 end
 
+local function CreateAutoSave(state, options)
+	local save = {Values = {}, Counts = {}, Controls = {}, Prefs = {}, Sequence = 0, Elapsed = 0, Signature = nil, Enabled = options.AutoSave ~= false and type(readfile) == "function" and type(writefile) == "function"}
+	local scope = tostring(options.ConfigKey or (state.Brand .. "-" .. state.Title)):gsub("[^%w_%-]", "_"):sub(1,80)
+	local base = "MochiHub-Autosave-" .. tostring(LocalPlayer.UserId) .. "-" .. tostring(game.GameId) .. "-" .. tostring(game.PlaceId) .. "-" .. scope
+	local function encode(value)
+		if typeof(value) == "EnumItem" then return {Kind="KeyCode",Name=value.Name} end
+		return value
+	end
+	local function decode(value)
+		if type(value) == "table" and value.Kind == "KeyCode" then
+			local ok,key=pcall(function() return Enum.KeyCode[value.Name] end)
+			return ok and key or Enum.KeyCode.Unknown
+		end
+		return value
+	end
+	local function readSlot(slot)
+		local ok, raw = pcall(readfile,base .. slot .. ".json")
+		if not ok or type(raw) ~= "string" then return end
+		local parsed, data = pcall(function() return HttpService:JSONDecode(raw) end)
+		if parsed and type(data) == "table" and data.Version == 1 and type(data.Sequence) == "number" and type(data.Values) == "table" and type(data.Prefs) == "table" then return data end
+	end
+	if save.Enabled then
+		for _,slot in ipairs({"-a","-b"}) do
+			local data = readSlot(slot)
+			if data and data.Sequence > save.Sequence then save.Sequence=data.Sequence;save.Values=data.Values;save.Prefs=data.Prefs end
+		end
+	end
+	if Themes[save.Prefs.Theme] then state.ThemeName=save.Prefs.Theme end
+	if type(save.Prefs.Columns)=="number" then state.Columns=math.clamp(save.Prefs.Columns,1,3) end
+	if table.find({"Top","Bottom","Left","Right"},save.Prefs.Alignment) then state.TabAlignment=save.Prefs.Alignment end
+	if type(save.Prefs.MenuKey)=="string" then local ok,key=pcall(function() return Enum.KeyCode[save.Prefs.MenuKey] end);if ok and key then state.ToggleKey=key end end
+	if type(save.Prefs.Configs)=="table" then state.Configs=save.Prefs.Configs end
+	if type(save.Prefs.ConfigList)=="table" then state.ConfigList=save.Prefs.ConfigList end
+	if type(save.Prefs.SelectedConfig)=="string" then state.SelectedConfig=save.Prefs.SelectedConfig end
+	function save.Register(key,control,explicit)
+		key=tostring(key)
+		if not explicit then save.Counts[key]=(save.Counts[key] or 0)+1;if save.Counts[key]>1 then key=key .. "#" .. tostring(save.Counts[key]) end end
+		state.Flags[key]=control
+		save.Controls[key]=control
+		if save.Enabled and save.Values[key] ~= nil then
+			local value=decode(save.Values[key])
+			task.defer(function() if not state.Destroyed then pcall(control.Set,value,false) end end)
+		end
+		return control
+	end
+	local function flush()
+		if not save.Enabled then return false end
+		for key,control in pairs(save.Controls) do
+			local ok,value=pcall(control.Get)
+			if ok and value ~= nil then save.Values[key]=encode(value) end
+		end
+		local prefs={Theme=state.ThemeName,Columns=state.Columns,Alignment=state.TabAlignment,MenuKey=state.ToggleKey.Name,Configs=state.Configs,ConfigList=state.ConfigList,SelectedConfig=state.SelectedConfig}
+		if state.Winter then prefs.Snowfall=state.Winter.Snowfall;prefs.Reduced=state.Winter.Reduced end
+		local ok,payload=pcall(function() return HttpService:JSONEncode({Values=save.Values,Prefs=prefs}) end)
+		if not ok then return false end
+		if payload == save.Signature then return true end
+		local sequence=save.Sequence+1
+		local encoded,body=pcall(function() return HttpService:JSONEncode({Version=1,Sequence=sequence,Values=save.Values,Prefs=prefs}) end)
+		if not encoded then return false end
+		local slot=sequence%2==0 and "-a" or "-b"
+		local written=pcall(writefile,base .. slot .. ".json",body)
+		local verify=written and readSlot(slot)
+		if verify and verify.Sequence == sequence then save.Sequence=sequence;save.Signature=payload;return true end
+		return false
+	end
+	function save.Flush()
+		if save.Busy then return false end
+		save.Busy=true
+		local ok,result=pcall(flush)
+		save.Busy=false
+		return ok and result or false
+	end
+	return save
+end
+
 function MochiUI.CreateWindow(options)
 	options = type(options) == "table" and options or {}
 
@@ -341,6 +441,7 @@ function MochiUI.CreateWindow(options)
 			T[k] = v
 		end
 	end
+	state.AutoSave = CreateAutoSave(state, options)
 	LoadPalette(state.ThemeName)
 
 	local function OnTheme(fn)
@@ -975,6 +1076,60 @@ function MochiUI.CreateWindow(options)
 		Padding = UDim.new(0, 8),
 	})
 
+	local NavFooter = New("Frame", {
+		Parent = NavRail,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 10, 1, -12),
+		Size = UDim2.new(1, -20, 0, 46),
+		BackgroundColor3 = T.CardBG,
+		ZIndex = 7,
+	})
+	NavFooter.ClipsDescendants = true
+	Corner(NavFooter, 10)
+	Stroke(NavFooter, "Border", 0.1, 1)
+	local FooterAvatar = New("ImageLabel", {
+		Parent = NavFooter,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 8, 0.5, 0),
+		Size = UDim2.fromOffset(30, 30),
+		BackgroundColor3 = T.RowBG,
+		Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(math.max(LocalPlayer.UserId, 1)) .. "&w=100&h=100",
+		ZIndex = 8,
+	})
+	Corner(FooterAvatar, 15)
+	local FooterName = New("TextLabel", {
+		Parent = NavFooter,
+		Position = UDim2.fromOffset(46, 7),
+		Size = UDim2.new(1, -52, 0, 16),
+		BackgroundTransparency = 1,
+		Text = LocalPlayer.DisplayName,
+		FontFace = Fonts.SemiBold,
+		TextSize = 12,
+		TextColor3 = T.TextMain,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		ZIndex = 8,
+	})
+	local FooterSub = New("TextLabel", {
+		Parent = NavFooter,
+		Position = UDim2.fromOffset(46, 23),
+		Size = UDim2.new(1, -52, 0, 14),
+		BackgroundTransparency = 1,
+		Text = "v3.4.0 · Winter",
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		FontFace = Fonts.Regular,
+		TextSize = 10,
+		TextColor3 = T.TextSub,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 8,
+	})
+	OnTheme(function()
+		NavFooter.BackgroundColor3 = T.CardBG
+		FooterAvatar.BackgroundColor3 = T.RowBG
+		FooterName.TextColor3 = T.TextMain
+		FooterSub.TextColor3 = T.TextSub
+	end)
+
 	local ContentArea = New("Frame", {
 		Parent = Body,
 		Name = "ContentArea",
@@ -1074,13 +1229,13 @@ function MochiUI.CreateWindow(options)
 		if not page or page.IsCustomHome or not page.ColumnsRow then
 			return
 		end
-		local cols = state.Columns
+		local cols = state.Mobile and 1 or state.Columns
 		local gap = 14
-		local availW = page.Scroll.AbsoluteSize.X
+		local availW = page.Scroll.AbsoluteSize.X / math.max(MainScale.Scale, .01)
 		if availW <= 20 then
 			availW = state.WinWidth - 190
 		end
-		local safeW = math.max(120, availW - 6)
+		local safeW = math.max(120, availW - 32)
 		local colW = math.floor((safeW - gap * (cols - 1)) / cols)
 
 		for i = 1, 3 do
@@ -1108,7 +1263,7 @@ function MochiUI.CreateWindow(options)
 	end
 
 	local function ApplyTabAlignment()
-		local align = state.TabAlignment
+		local align = state.Mobile and "Top" or state.TabAlignment
 		local horiz = (align == "Top" or align == "Bottom")
 		local railW = 154
 		local barH = 52
@@ -1120,7 +1275,7 @@ function MochiUI.CreateWindow(options)
 			NavDivider.Position = UDim2.new(1, 0, 0, 0)
 			NavDivider.Size = UDim2.new(0, 1, 1, -1)
 			NavScroll.Position = UDim2.fromOffset(10, 10)
-			NavScroll.Size = UDim2.new(1, -20, 1, -20)
+			NavScroll.Size = UDim2.new(1, -20, 1, -80)
 			ContentArea.Position = UDim2.fromOffset(railW, 0)
 			ContentArea.Size = UDim2.new(1, -railW, 1, 0)
 		elseif align == "Right" then
@@ -1130,7 +1285,7 @@ function MochiUI.CreateWindow(options)
 			NavDivider.Position = UDim2.fromOffset(0, 0)
 			NavDivider.Size = UDim2.new(0, 1, 1, -1)
 			NavScroll.Position = UDim2.fromOffset(10, 10)
-			NavScroll.Size = UDim2.new(1, -20, 1, -20)
+			NavScroll.Size = UDim2.new(1, -20, 1, -80)
 			ContentArea.Position = UDim2.fromOffset(0, 0)
 			ContentArea.Size = UDim2.new(1, -railW, 1, 0)
 		elseif align == "Top" then
@@ -1155,6 +1310,7 @@ function MochiUI.CreateWindow(options)
 			ContentArea.Size = UDim2.new(1, 0, 1, -barH)
 		end
 
+		NavFooter.Visible = not horiz
 		NavScroll.ScrollingDirection = horiz and Enum.ScrollingDirection.X or Enum.ScrollingDirection.Y
 		NavScroll.AutomaticCanvasSize = horiz and Enum.AutomaticSize.X or Enum.AutomaticSize.Y
 		NavList.FillDirection = horiz and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
@@ -1166,7 +1322,7 @@ function MochiUI.CreateWindow(options)
 			local tab = state.Tabs[tName]
 			if tab and tab.NavBtn then
 				if horiz then
-					tab.NavBtn.Size = UDim2.fromOffset(40, 34)
+					tab.NavBtn.Size = UDim2.fromOffset(state.Mobile and 46 or 40, state.Mobile and 42 or 34)
 					tab.NavLabel.Visible = false
 					tab.NavIcon.AnchorPoint = Vector2.new(0.5, 0.5)
 					tab.NavIcon.Position = UDim2.fromScale(0.5, 0.5)
@@ -1200,7 +1356,6 @@ function MochiUI.CreateWindow(options)
 			local t = state.Tabs[tName]
 			local active = (tName == name)
 			t.Page.Root.Visible = active
-			t.NavLabel.FontFace = active and Fonts.SemiBold or Fonts.Medium
 			Tween(t.NavBtn, 0.14, {
 				BackgroundColor3 = active and T.AccentTint or T.CardBG,
 			})
@@ -1302,7 +1457,7 @@ function MochiUI.CreateWindow(options)
 
 	SyncModalHeight = function()
 		local maxModalH = math.max(260, state.WinHeight - 28)
-		SettingsCard.Size = UDim2.fromOffset(338, math.min(464, maxModalH))
+		SettingsCard.Size = UDim2.fromOffset(math.min(338,state.WinWidth-24), math.min(464, maxModalH))
 	end
 	SyncModalHeight()
 
@@ -1369,13 +1524,14 @@ function MochiUI.CreateWindow(options)
 		Position = UDim2.fromOffset(0, 30),
 		Size = UDim2.new(1, 0, 1, -30),
 		BackgroundTransparency = 1,
-		ScrollBarThickness = 2,
+		ScrollBarThickness = 3,
+		VerticalScrollBarInset = Enum.ScrollBarInset.Always,
 		ScrollBarImageColor3 = T.Border,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ZIndex = 73,
 	})
-	Pad(SettingsBody, 2, 3, 4, 3)
+	Pad(SettingsBody, 2, 30, 14, 2)
 	New("UIListLayout", {
 		Parent = SettingsBody,
 		SortOrder = Enum.SortOrder.LayoutOrder,
@@ -1532,7 +1688,7 @@ function MochiUI.CreateWindow(options)
 
 	ModalCaption("Theme", 6)
 	local HomeThemeBadgeRef
-	local ThemeSeg = ModalSegments({ "Moonlit Mochi", "Soft Kitty" }, state.ThemeName, 7, function(nextTheme)
+	local ThemeSeg = ModalSegments({ "Moonlit Mochi", "Soft Kitty", "Winter Mode" }, state.ThemeName, 7, function(nextTheme)
 		LoadPalette(nextTheme)
 		RefreshTheme()
 		if HomeThemeBadgeRef then
@@ -2377,7 +2533,7 @@ function MochiUI.CreateWindow(options)
 			Size = UDim2.new(1, -45, 1, 0),
 			BackgroundTransparency = 1,
 			Text = tabName,
-			FontFace = Fonts.Medium,
+			FontFace = Fonts.SemiBold,
 			TextSize = 13,
 			TextColor3 = T.TextSub,
 			TextXAlignment = Enum.TextXAlignment.Left,
@@ -2438,16 +2594,11 @@ function MochiUI.CreateWindow(options)
 		Corner(vpShell, 9)
 		Stroke(vpShell, "RowBorder", 0, 1)
 
-		local vpGlow = New("Frame", {
+		local vpGrad = New("UIGradient", {
 			Parent = vpShell,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.45),
-			Size = UDim2.fromOffset(150, 150),
-			BackgroundColor3 = T.Accent,
-			BackgroundTransparency = 0.88,
-			ZIndex = 7,
+			Rotation = 90,
+			Color = ColorSequence.new(T.ViewportBG, T.CardBG),
 		})
-		Corner(vpGlow, 75)
 
 		local viewport = New("ViewportFrame", {
 			Parent = vpShell,
@@ -2777,6 +2928,7 @@ function MochiUI.CreateWindow(options)
 		local rightCol = New("ScrollingFrame", {
 			Parent = homeRoot,
 			Name = "HomeRight",
+			VerticalScrollBarInset = Enum.ScrollBarInset.Always,
 			Position = UDim2.fromOffset(250, 0),
 			Size = UDim2.new(1, -250, 1, 0),
 			BackgroundTransparency = 1,
@@ -2786,7 +2938,7 @@ function MochiUI.CreateWindow(options)
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ZIndex = 6,
 		})
-		Pad(rightCol, 1, 4, 8, 1)
+		Pad(rightCol, 1, 30, 8, 1)
 		New("UIListLayout", {
 			Parent = rightCol,
 			SortOrder = Enum.SortOrder.LayoutOrder,
@@ -2930,6 +3082,7 @@ function MochiUI.CreateWindow(options)
 			return val
 		end
 
+		local activeListLabel
 		local gameStatVal = MakeStatTile(0, 0, "gamepad-2", "Experience", state.Title)
 		local perfStatVal = MakeStatTile(0.5, 0, "activity", "Performance", "60 FPS  •  0 ms")
 		local sessionStatVal = MakeStatTile(0, 74, "compass", "Session Uptime", "00m 00s")
@@ -2980,18 +3133,74 @@ function MochiUI.CreateWindow(options)
 				sessionStatVal.Text = FormatDuration(os.clock() - state.StartTime)
 
 				local activeCount = 0
+				local names, seen = {}, {}
 				for _, rec in ipairs(state.ToggleRecords) do
 					if rec.Get() == true then
 						activeCount = activeCount + 1
+						if not seen[rec.Card] then
+							seen[rec.Card] = true
+							table.insert(names, rec.Card)
+						end
 					end
 				end
 				activeStatVal.Text = tostring(activeCount) .. " Enabled"
+				if activeListLabel then
+					activeListLabel.Text = #names > 0 and table.concat(names, "   •   ") or "Nothing is enabled yet."
+				end
 			end))
 		end
 
-		local quickCard = New("Frame", {
+		local activeCard = New("Frame", {
 			Parent = rightCol,
 			LayoutOrder = 3,
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = T.CardBG,
+			ZIndex = 7,
+		})
+		Corner(activeCard, 12)
+		Stroke(activeCard, "Border", 0.08, 1)
+		Pad(activeCard, 12, 14, 12, 14)
+		New("UIListLayout", {
+			Parent = activeCard,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 6),
+		})
+		local activeTitle = New("TextLabel", {
+			Parent = activeCard,
+			LayoutOrder = 1,
+			Size = UDim2.new(1, 0, 0, 18),
+			BackgroundTransparency = 1,
+			Text = "Active Now",
+			FontFace = Fonts.SemiBold,
+			TextSize = 13,
+			TextColor3 = T.TextMain,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 8,
+		})
+		activeListLabel = New("TextLabel", {
+			Parent = activeCard,
+			LayoutOrder = 2,
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			Text = "Nothing is enabled yet.",
+			FontFace = Fonts.Regular,
+			TextSize = 12,
+			TextColor3 = T.TextSub,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 8,
+		})
+		OnTheme(function()
+			activeCard.BackgroundColor3 = T.CardBG
+			activeTitle.TextColor3 = T.TextMain
+			activeListLabel.TextColor3 = T.TextSub
+		end)
+
+		local quickCard = New("Frame", {
+			Parent = rightCol,
+			LayoutOrder = 4,
 			Size = UDim2.new(1, 0, 0, 108),
 			BackgroundColor3 = T.CardBG,
 			ZIndex = 7,
@@ -3110,10 +3319,17 @@ function MochiUI.CreateWindow(options)
 
 		local function ReflowHome()
 			local w = homeRoot.AbsoluteSize.X
-			local avW = math.clamp(math.floor(w * 0.37), 186, 246)
+			local compact = state.Mobile or w / math.max(MainScale.Scale,.01) < 500
+			avatarCard.Visible = not compact
+			if compact then
+				rightCol.Position = UDim2.fromOffset(0,0)
+				rightCol.Size = UDim2.new(1,-4,1,0)
+				return
+			end
+			local avW = math.clamp(math.floor(w / math.max(MainScale.Scale,.01) * 0.37), 186, 246)
 			avatarCard.Size = UDim2.new(0, avW, 1, 0)
 			rightCol.Position = UDim2.fromOffset(avW + 14, 0)
-			rightCol.Size = UDim2.new(1, -(avW + 14), 1, 0)
+			rightCol.Size = UDim2.new(1, -(avW + 18), 1, 0)
 		end
 		homeRoot:GetPropertyChangedSignal("AbsoluteSize"):Connect(ReflowHome)
 		task.defer(ReflowHome)
@@ -3121,7 +3337,7 @@ function MochiUI.CreateWindow(options)
 		OnTheme(function()
 			avatarCard.BackgroundColor3 = T.CardBG
 			vpShell.BackgroundColor3 = T.ViewportBG
-			vpGlow.BackgroundColor3 = T.Accent
+			vpGrad.Color = ColorSequence.new(T.ViewportBG, T.CardBG)
 			livePill.BackgroundColor3 = T.WindowBG
 			liveDot.BackgroundColor3 = T.Online
 			liveText.TextColor3 = T.TextSub
@@ -3184,7 +3400,8 @@ function MochiUI.CreateWindow(options)
 			Parent = PageContainer,
 			Name = "Page_" .. tabName,
 			Position = UDim2.fromOffset(18, 2),
-			Size = UDim2.new(1, -30, 1, -6),
+			Size = UDim2.new(1, -40, 1, -6),
+			VerticalScrollBarInset = Enum.ScrollBarInset.Always,
 			BackgroundTransparency = 1,
 			ScrollBarThickness = 2,
 			ScrollBarImageColor3 = T.Border,
@@ -3201,7 +3418,7 @@ function MochiUI.CreateWindow(options)
 			Parent = scroll,
 			Name = "ColumnsRow",
 			Position = UDim2.fromOffset(1, 1),
-			Size = UDim2.new(1, -6, 0, 0),
+			Size = UDim2.new(1, -32, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			ZIndex = 5,
@@ -3579,9 +3796,10 @@ function MochiUI.CreateWindow(options)
 					SetValue(not val)
 				end)
 
-				local kbPill = MakeKeybindPill(row, UDim2.fromOffset(48, 24), o.Keybind, function()
+				local kbPill, kbRecord = MakeKeybindPill(row, UDim2.fromOffset(48, 24), o.Keybind, function()
 					SetValue(not val)
 				end)
+				state.AutoSave.Register(flagId .. "/keybind", {Get=function() return kbRecord.Key end,Set=function(key) kbRecord.Key=key; kbPill.Text=ShortKeyName(key) end}, o.Flag ~= nil)
 				kbPill.AnchorPoint = Vector2.new(1, 0.5)
 				kbPill.Position = UDim2.new(1, -10, 0.5, 0)
 
@@ -3599,8 +3817,8 @@ function MochiUI.CreateWindow(options)
 					Get = function() return val end,
 					Set = SetValue,
 				}
-				state.Flags[flagId] = ctrl
-				table.insert(state.ToggleRecords, ctrl)
+				state.AutoSave.Register(flagId, ctrl, o.Flag ~= nil)
+				table.insert(state.ToggleRecords, { Get = ctrl.Get, Card = cardTitle })
 				return ctrl
 			end
 
@@ -3717,7 +3935,7 @@ function MochiUI.CreateWindow(options)
 					Get = function() return val end,
 					Set = SetValue,
 				}
-				state.Flags[flagId] = ctrl
+				state.AutoSave.Register(flagId, ctrl, o.Flag ~= nil)
 				return ctrl
 			end
 
@@ -3975,7 +4193,7 @@ function MochiUI.CreateWindow(options)
 					Get = function() return val end,
 					Set = SetValue,
 				}
-				state.Flags[flagId] = ctrl
+				state.AutoSave.Register(flagId, ctrl, o.Flag ~= nil)
 				return ctrl
 			end
 
@@ -4090,7 +4308,7 @@ function MochiUI.CreateWindow(options)
 				end)
 
 				local ctrl = { Get = function() return val end, Set = SetValue }
-				state.Flags[flagId] = ctrl
+				state.AutoSave.Register(flagId, ctrl, o.Flag ~= nil)
 				return ctrl
 			end
 			sectionAPI.AddInput = sectionAPI.AddTextbox
@@ -4137,13 +4355,14 @@ function MochiUI.CreateWindow(options)
 					end
 				end)
 
-				return {
+				local control = {
 					Get = function() return rec.Key end,
 					Set = function(k)
 						rec.Key = k or Enum.KeyCode.Unknown
 						pill.Text = ShortKeyName(rec.Key)
 					end,
 				}
+				return state.AutoSave.Register(o.Flag or (tabName .. "/" .. cardTitle .. "/" .. tostring(o.Name or "Keybind")), control, o.Flag ~= nil)
 			end
 
 			return sectionAPI
@@ -4208,10 +4427,164 @@ function MochiUI.CreateWindow(options)
 		SetOpen(v)
 	end
 
+
+
+	state.Responsive = {}
+	;(function()
+		local viewportConnection
+		local function refresh()
+			if state.Destroyed or not Screen.Parent then return end
+			local camera = workspace.CurrentCamera
+			local viewport = camera and camera.ViewportSize or Screen.AbsoluteSize
+			if viewport.X < 1 or viewport.Y < 1 then return end
+			local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+			pcall(function() touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch end)
+			local mobile = (touch and viewport.X < 1000) or viewport.X < 620
+			state.Mobile = mobile
+			local available = Vector2.new(math.max(1,viewport.X-32), math.max(1,viewport.Y-76))
+			local scale = mobile and math.min(1,available.X/360,available.Y/340) or math.min(tonumber(options.Scale) or 1,available.X/state.WinWidth,available.Y/state.WinHeight)
+			scale = math.max(.1,scale)
+			if mobile then
+				state.WinWidth = math.min(720, available.X/scale)
+				state.WinHeight = math.min(780, available.Y/scale)
+			else
+				state.WinWidth = math.clamp(tonumber(options.Width) or 810, MIN_W, MAX_W)
+				state.WinHeight = math.clamp(tonumber(options.Height) or 520, MIN_H, MAX_H)
+				scale = math.min(tonumber(options.Scale) or 1,available.X/state.WinWidth,available.Y/state.WinHeight)
+			end
+			state.Scale = scale
+			MainScale.Scale = scale
+			Main.Size = UDim2.fromOffset(state.WinWidth,state.WinHeight)
+			Main.Position = UDim2.fromScale(.5,.5)
+			ResizeGrip.Visible = not mobile
+			BrandPipe.Visible = not mobile
+			HubTitleLabel.Visible = not mobile
+			SettingsCard.Size = UDim2.fromOffset(math.min(338,state.WinWidth-24),math.min(464,state.WinHeight-24))
+			ApplyTabAlignment()
+			task.defer(function()
+				if state.Destroyed then return end
+				for _, tab in pairs(state.Tabs) do LayoutPageColumns(tab.Page) end
+			end)
+		end
+		local function watchCamera()
+			if viewportConnection then viewportConnection:Disconnect() end
+			if workspace.CurrentCamera then viewportConnection = Track(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(refresh)) end
+			refresh()
+		end
+		Track(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera))
+		pcall(function() Track(UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(refresh)) end)
+		Track(Screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(refresh))
+		state.Responsive.Refresh = refresh
+		watchCamera()
+	end)()
+
+	state.Winter = {Snowfall = state.AutoSave.Prefs.Snowfall ~= false and options.Snowfall ~= false, Reduced = state.AutoSave.Prefs.Reduced == true or options.ReducedMotion == true, Flakes = {}, Frost = setmetatable({}, {__mode = "k"}), Clock = 0, Accumulator = 0}
+	;(function()
+		local winter = state.Winter
+		local random = Random.new(2417)
+		local layer = New("Frame", {Parent = Main, Name = "WinterSnow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, Active = false, ZIndex = 90})
+		Corner(layer, 14)
+		for i = 1, 22 do
+			local size = random:NextInteger(10, 17)
+			local dot = New("Frame", {Parent = layer, Size = UDim2.fromOffset(size,size), BackgroundTransparency = 1, Active = false, ZIndex = 90, Rotation = random:NextNumber(0,60)})
+			local opacity = random:NextNumber(.4,.72)
+			local function segment(x1,y1,x2,y2)
+				local dx,dy=(x2-x1)*size,(y2-y1)*size
+				local line=New("Frame",{Parent=dot,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale((x1+x2)/2,(y1+y2)/2),Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy),1),Rotation=math.deg(math.atan2(dy,dx)),BackgroundColor3=Color3.fromRGB(225,247,255),BackgroundTransparency=opacity,Active=false,ZIndex=90})
+				Corner(line,1)
+			end
+			for arm=0,5 do
+				local angle=math.rad(arm*60-90)
+				local ux,uy=math.cos(angle),math.sin(angle)
+				segment(.5,.5,.5+ux*.43,.5+uy*.43)
+				for _,side in ipairs({-1,1}) do
+					segment(.5+ux*.27,.5+uy*.27,.5+ux*.12-uy*side*.14,.5+uy*.12+ux*side*.14)
+				end
+			end
+			table.insert(winter.Flakes,{Node=dot,X=random:NextNumber(),Y=random:NextNumber(),Speed=random:NextNumber(.014,.032),Phase=random:NextNumber(0,6.28),Spin=random:NextNumber(-6,6)})
+		end
+		local function decorate(target)
+			local nav = target:IsA("TextButton") and target.Name:sub(1,4) == "Tab_"
+			local section = target:IsA("Frame") and target.Name:sub(1,5) == "Card_"
+			if winter.Frost[target] or not (nav or section) then return end
+			local host = target
+			if section then
+				for _, child in ipairs(target:GetChildren()) do
+					if child:IsA("Frame") and child.LayoutOrder == 1 and child.Size.Y.Offset == 28 then host = child; break end
+				end
+				if host == target then return end
+			end
+			local rng = Random.new(#target.Name * 139 + (nav and 17 or 41))
+			local frost = New("CanvasGroup", {Parent = host, Name = "WinterFrost", Position = section and UDim2.fromOffset(-13,-13) or UDim2.fromOffset(0,0), Size = section and UDim2.new(1,26,0,25) or UDim2.new(1,0,1,0), BackgroundTransparency = 1, GroupTransparency = .12, Active = false, ZIndex = host.ZIndex + 2})
+			local function grain(x,y,w,h,alpha,color,rotation)
+				local node = New("Frame", {Parent = frost, Position = UDim2.new(x[1],x[2],0,y), Size = UDim2.fromOffset(w,h), BackgroundColor3 = color, BackgroundTransparency = alpha, Rotation = rotation or 0, Active = false, ZIndex = frost.ZIndex})
+				Corner(node,math.min(w,h)/2)
+				return node
+			end
+			local snow = Color3.fromRGB(220,234,242)
+			local ice = Color3.fromRGB(145,191,214)
+			for _, right in ipairs({false,true}) do
+				local edge=New("Frame",{Parent=frost,AnchorPoint=Vector2.new(right and 1 or 0,0),Position=UDim2.new(right and 1 or 0,right and -9 or 9,0,0),Size=UDim2.new(nav and .3 or .18,0,0,2),BackgroundColor3=snow,BackgroundTransparency=.24,Active=false,ZIndex=frost.ZIndex})
+				Corner(edge,2)
+				New("UIGradient",{Parent=edge,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.35,.1),NumberSequenceKeypoint.new(.7,.4),NumberSequenceKeypoint.new(1,1)})})
+				for i=1,12 do
+					local x=rng:NextNumber(5,25)
+					local y=rng:NextNumber(3,15)
+					local size=rng:NextNumber(.65,1.3)
+					grain({right and 1 or 0,right and -x or x},y,size,size,math.clamp(.48+x/95+y/85,.6,.94),ice)
+				end
+			end
+			frost.Visible = state.ThemeName == "Winter Mode"
+			winter.Frost[target] = frost
+			if nav then
+				Track(target.MouseEnter:Connect(function() if state.ThemeName == "Winter Mode" and not winter.Reduced then Tween(frost,.22,{GroupTransparency=0}) end end))
+				Track(target.MouseLeave:Connect(function() Tween(frost,.25,{GroupTransparency=.12}) end))
+			end
+		end
+		for _, child in ipairs(Main:GetDescendants()) do decorate(child) end
+		Track(Main.DescendantAdded:Connect(function(child) task.defer(function() if not state.Destroyed and child.Parent then decorate(child) end end) end))
+		local function sync()
+			layer.Visible = state.ThemeName == "Winter Mode" and winter.Snowfall and not winter.Reduced
+			for _, frost in pairs(winter.Frost) do if frost.Parent then frost.Visible = state.ThemeName == "Winter Mode" end end
+		end
+		Track(Screen.Destroying:Connect(function()
+			if not state.Destroyed then state.AutoSave.Flush() end
+			state.Destroyed = true
+			for _, connection in ipairs(state.Connections) do connection:Disconnect() end
+		end))
+		OnTheme(sync)
+		winter.Sync = sync
+		sync()
+		Track(RunService.Heartbeat:Connect(function(dt)
+			if state.Destroyed or not Screen.Parent then layer.Visible = false; return end
+			if not state.Open or not Main.Visible or not layer.Visible then winter.Accumulator = 0; return end
+			winter.Accumulator = winter.Accumulator + dt
+			if winter.Accumulator < 1/30 then return end
+			local step = math.min(winter.Accumulator, .08)
+			winter.Accumulator = 0
+			winter.Clock = winter.Clock + step
+			for _, flake in ipairs(winter.Flakes) do
+				flake.Y = (flake.Y + step * flake.Speed) % 1
+				flake.Node.Rotation = (flake.Node.Rotation + step * flake.Spin) % 360
+				flake.Node.Position = UDim2.fromScale((flake.X + math.sin(winter.Clock * .45 + flake.Phase) * .018) % 1, flake.Y)
+			end
+		end))
+	end)()
+	function WindowAPI:SetSnowfall(enabled)
+		state.Winter.Snowfall = enabled == true
+		state.Winter.Sync()
+	end
+	function WindowAPI:SetReducedMotion(enabled)
+		state.Winter.Reduced = enabled == true
+		if enabled then for button in pairs(state.Winter.Frost) do local scale = button:FindFirstChildOfClass("UIScale"); if scale then Tween(scale, 0, {Scale = 1}) end end end
+		state.Winter.Sync()
+	end
+
 	function WindowAPI:Unload()
 		if state.Destroyed then
 			return
 		end
+		state.AutoSave.Flush()
 		state.Destroyed = true
 		CloseDropdown()
 		for _, conn in ipairs(state.Connections) do
@@ -4224,9 +4597,14 @@ function MochiUI.CreateWindow(options)
 		end
 	end
 	WindowAPI.Destroy = WindowAPI.Unload
+	function WindowAPI:SaveSession() return state.AutoSave.Flush() end
+	Track(RunService.Heartbeat:Connect(function(dt)
+		if state.Destroyed or not state.AutoSave.Enabled then return end
+		state.AutoSave.Elapsed=state.AutoSave.Elapsed+dt
+		if state.AutoSave.Elapsed >= .75 then state.AutoSave.Elapsed=0;state.AutoSave.Flush() end
+	end))
 
 	return WindowAPI
 end
 
 return MochiUI
-

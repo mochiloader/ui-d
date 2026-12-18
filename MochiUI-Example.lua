@@ -3,7 +3,7 @@ local MochiUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/mochi
 local Window = MochiUI.CreateWindow({
 	Brand = "Mochi",
 	Title = "Test",
-	Theme = "Moonlit Mochi",
+	Theme = "Winter Mode",
 	Columns = 2,
 	TabAlignment = "Left",
 })
@@ -42,4 +42,9 @@ local CardThree = TabTwo:CreateSection({ Name = "Test", Icon = "eye" })
 CardThree:AddToggle({ Name = "Test", Default = true })
 CardThree:AddSlider({ Name = "Test", Min = 0, Max = 100, Default = 50, Increment = 1, Suffix = "%" })
 
-Window:SelectTab("Home")
+local WinterTab = Window:CreateTab({Name = "Winter Mode", Icon = "sparkles"})
+local WinterCard = WinterTab:CreateSection({Name = "Winter Mode", Description = "Soft snow, crystalline corners and snow-capped sections.", Icon = "sparkles"})
+WinterCard:AddToggle({Name = "Snowfall", Default = true, Callback = function(value) Window:SetSnowfall(value) end})
+WinterCard:AddToggle({Name = "Reduce winter motion", Default = false, Callback = function(value) Window:SetReducedMotion(value) end})
+WinterCard:AddButton({Name = "Winter notification", Callback = function() Window:Notify("Winter Mode", "A little frost, a little snowfall.", 3, "sparkles") end})
+Window:SelectTab("Test 1")
