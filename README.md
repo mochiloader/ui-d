@@ -1,7 +1,7 @@
 # MochiUI
 
 `MochiUI.lua` is the active UI library. `Loader.lua` downloads and returns it.
-`MochiUI-Example.lua` demonstrates its current controls and Winter Mode.
+`MochiUI-Example.lua` demonstrates its current controls and all three themes.
 
 ## Use
 
@@ -10,7 +10,8 @@ local MochiUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/mochi
 local Window = MochiUI.CreateWindow({
     Brand = "Mochi",
     Title = "My Hub",
-    Snowfall = false,
+    Theme = "Moonlit Mochi",
+    AvatarPreview = true,
     ReducedMotion = true,
 })
 local Tab = Window:CreateTab({Name = "Tools", Icon = "layers"})
@@ -38,12 +39,25 @@ not provided by MochiUI.
 
 Assets and license credits remain available. Mochi-Preview.png and the historical
 REBRAND_REPORT.md / VALIDATION.md describe the older UI, not a verified current
-MochiUI render. The existing tests/ suite also targets the removed UniversalUI;
-it is retained as historical reference and does not validate MochiUI.
+MochiUI render. The older tests/run-tests.cjs suite targets the removed UniversalUI;
+it is retained as historical reference. tests/run-performance.cjs checks MochiUI.
 
-## Performance
+## Themes and performance
 
-See [PERFORMANCE.md](PERFORMANCE.md) for the source review and recommended changes.
-Snowfall=false hides snow but does not avoid allocating it. ReducedMotion currently
-controls winter motion only; it does not disable all UI tweens or avatar spin.
-No runtime optimization has been applied by this repository cleanup.
+Moonlit Mochi is the default and fallback theme. Soft Kitty and Graphite are also
+available. Valid saved theme preferences still restore. Winter Mode, snow, and
+frost have been removed; SetSnowfall is no longer supported.
+
+The interactive 3D character, drag rotation, zoom, reset, and automatic spinning
+are enabled by default. AvatarPreview=false switches to a static headshot.
+ReducedMotion controls UI tweens independently from avatar spin.
+
+Lightweight mode defaults on and autosaves every three seconds using a timer.
+AutoSaveInterval=0.75 restores the former save frequency. SaveSession and Unload
+still save immediately. Sliders share drag listeners and skip duplicate callbacks
+for unchanged snapped values.
+
+See [PERFORMANCE.md](PERFORMANCE.md) for details and verification limits.
+Run `node tests/run-performance.cjs` with Node and Luau installed for six focused
+MochiUI checks. Set LUAU_BIN if Luau is not on PATH. The older
+`tests/run-tests.cjs` targets the removed UniversalUI and remains historical.

@@ -1,70 +1,61 @@
-# MochiUI performance review
+# MochiUI performance update
 
-Reviewed MochiUI.lua at commit 824645847f366af616c358f8bd485fdbfd9ef0a4.
-These are source-based findings, not measured FPS results.
+Version 3.4.1-performance was prepared and checked locally before publication.
+Moonlit Mochi is the default/fallback theme. Graphite and Soft Kitty remain
+selectable. Existing valid saved preferences still restore.
 
-Deleting other files cleans up the repo. A script that downloads MochiUI.lua
-alone does not load UniversalUI, so deleting UniversalUI does not reduce its
-runtime work. Prioritize fewer GUI objects and less repeated work over removing
-comments, whitespace, or shortening variable names.
+## Implemented
 
-## Recommended order
+- Removed Winter Mode, all snow/frost instances, and seasonal effect listeners.
+  The old snow layer alone allocated 816 objects, excluding frost decorations.
+- Restored the original interactive 3D character by default: rotation, zoom,
+  portrait/full-body view, reset, and auto-spin. AvatarPreview=false optionally
+  uses a static headshot without fetching a humanoid or adding avatar listeners.
+- Shared slider InputChanged/InputEnded service listeners across each window.
+  Touch dragging follows its initiating touch. Pointer movement with an unchanged
+  snapped numeric value no longer redraws or calls the callback. Direct Set calls
+  retain their prior callback behavior.
+- Applied reduced UI motion directly to final property values without tweens.
+  Character auto-spin remains independent and has its own toggle.
+- Replaced per-frame autosave polling with a timer. Lightweight mode defaults to
+  a three-second save interval; Lightweight=false defaults to 0.75 seconds.
+  AutoSaveInterval can explicitly select the interval, with a 0.75-second minimum.
+  Alternating slots, readback verification, saved-value restoration, explicit
+  SaveSession, and final unload saves are preserved.
+- Avoided unchanged card-parent assignments. Character camera updates skip
+  hidden/compact states and unchanged views. A model arriving after unload is
+  destroyed. External ScreenGui destruction flushes saves and disconnects listeners.
 
-1. **Build winter effects only when requested.** The winter block (lines 4481–4572)
-   always creates 22 flakes. Each has one container plus 18 Frame/UICorner pairs:
-   22 * 37 = 814 objects, before the layer and frost. Each decorated tab/card adds
-   a CanvasGroup and 54 child objects. Snowfall=false and ReducedMotion=true
-   hide the snow but still allocate it; frost remains visible in Winter Mode.
-   Lazily build effects on first enable, or add a lightweight option that skips
-   them entirely. Use one snowflake image per flake if animation is retained.
-   The current motion is already capped at 30 updates/second and pauses when
-   hidden; preserve those useful limits.
+## Compatibility and limits
 
-2. **Make the 3D avatar optional.** Home constructs a humanoid model and updates
-   its camera every rendered frame (roughly lines 2563–2930). The loop already
-   skips hidden Home/window states. Add an AvatarPreview=false option with a
-   static headshot, default spin off in lightweight mode, and update a stationary
-   camera only when yaw/zoom/view changes. If a fetched model arrives after unload,
-   explicitly destroy it before returning (around line 2832).
+SetSnowfall has been removed along with the seasonal effects. A stored Winter Mode
+theme is ignored and falls back to Moonlit Mochi. Valid saved themes are preserved.
 
-3. **Deduplicate slider changes and share input handling.** Slider SetValue
-   (line 4114) updates visuals and spawns the callback for every pointer update,
-   even if snapping produces the same numeric value. Compare the snapped value
-   first, while preserving initial drawing and documented Set callback behavior.
-   Offer optional throttled/on-release callbacks for expensive consumer code.
-   InputChanged connections are created per slider (line 4169); one dispatcher
-   for the active drag scales better with many sliders. Preserve touch ownership
-   and release/unload cleanup.
+Three-second autosaving can lose about three seconds of changes on abrupt client
+termination. Normal Unload and SaveSession save immediately. Reduced UI motion
+also makes notification progress bars jump directly to their final state.
 
-4. **Make autosave change-driven.** Every 0.75 seconds, Flush reads all registered
-   controls and JSON-encodes values/preferences, even while idle (lines 312–391,
-   4601–4605). Unchanged payloads already skip writes. Mark values/preferences
-   dirty on actual changes and debounce saves; keep the alternating slots,
-   retry behavior, explicit SaveSession, and final unload flush. Cover control
-   setters, keybinds, theme/layout changes, and config operations before removing
-   polling. AutoSave=false is an existing opt-out.
+The 3D character still has its original rendering cost. These changes reduce
+object allocation and repeated work; no measured FPS improvement is claimed.
 
-5. **Coalesce layout updates.** LayoutPageColumns (line 1228) scans/reparents cards.
-   Responsive refresh schedules layout for every tab (around line 4464). Batch
-   repeated invalidations into one deferred pass, skip unchanged dimensions and
-   parents, and defer hidden-tab layout until selection. Test resize, search,
-   section collapse, columns, and mobile layout together.
+## Verification
 
-6. **Make ReducedMotion consistent.** The Tween helper (line 243) creates a tween
-   for each call; winter ReducedMotion does not affect it or avatar AutoSpin.
-   Route motion through a window-specific policy and apply final properties
-   directly when reduced motion is enabled. Reuse TweenInfo for common timings
-   if profiling shows allocation pressure. Avoid cancelling unrelated property
-   animations on the same object.
+The library, local direct-run preview, and examples compile with Luau. Six
+focused mocked checks pass: reduced motion, mouse/touch drag ownership, duplicate
+slider callbacks, autosave timer shutdown, unload/external destruction, and
+palette completeness/default avatar behavior. Theme cycling includes all three
+palettes. Run:
 
-## Check before claiming a lag reduction
+```
+node tests/run-performance.cjs
+```
 
-Compare the same client, scene, graphics settings, and control count before and
-after each change: Home idle, a custom tab idle, hidden window, slider dragging,
-resize, and repeated create/unload cycles. Record frame time, UI instance count,
-memory, callback count, and autosave activity. Test both desktop and touch input.
-Use Roblox's MicroProfiler to attribute spikes rather than assuming all lag is UI.
+Node and Luau are required; set LUAU_BIN if necessary. These checks extract source
+functions and use mocks; they do not render the full Roblox UI. The user confirmed
+the local preview worked before publication. No instrumented Roblox FPS benchmark
+was run. The older tests/run-tests.cjs suite belongs to the removed UniversalUI.
 
-The current tests/ suite is for UniversalUI, not MochiUI. Add focused MochiUI
-coverage for changes to callbacks, autosave restoration, input dispatch, and
-unload before changing those behaviors. No in-client benchmark was run here.
+Before further performance work, compare the same game, graphics settings, and
+control count: Home idle, large tabs, hidden UI, slider dragging, resize/touch,
+save restoration, and repeated create/unload cycles. Record frame time, instance
+count, memory, callbacks, and autosave activity.

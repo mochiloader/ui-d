@@ -1,3 +1,4 @@
+-- MochiUI performance update: Moonlit Mochi default, interactive avatar, Graphite palette.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -15,7 +16,7 @@ if not LocalPlayer then
 end
 
 local MochiUI = {}
-MochiUI.Version = "3.4.0-winter-preview"
+MochiUI.Version = "3.4.1-performance"
 
 local INTER_ASSET = 12187365364
 local Fonts = {
@@ -169,30 +170,32 @@ local Themes = {
 	},
 }
 
-Themes["Winter Mode"] = {
-	WindowBG = Color3.fromRGB(12, 23, 38),
-	ModalBG = Color3.fromRGB(18, 34, 52),
-	CardBG = Color3.fromRGB(17, 32, 49),
-	ViewportBG = Color3.fromRGB(13, 28, 44),
-	RowBG = Color3.fromRGB(23, 42, 61),
-	RowHoverBG = Color3.fromRGB(31, 57, 78),
-	PillBG = Color3.fromRGB(30, 52, 73),
-	PillHoverBG = Color3.fromRGB(42, 70, 93),
-	AccentTint = Color3.fromRGB(27, 65, 87),
-	Border = Color3.fromRGB(60, 93, 116),
-	RowBorder = Color3.fromRGB(40, 69, 91),
-	Divider = Color3.fromRGB(37, 61, 81),
-	Accent = Color3.fromRGB(151, 221, 247),
-	Accent2 = Color3.fromRGB(185, 195, 255),
-	AccentStrong = Color3.fromRGB(192, 238, 255),
-	OnAccent = Color3.fromRGB(13, 30, 45),
-	Online = Color3.fromRGB(139, 227, 209),
-	TextMain = Color3.fromRGB(235, 248, 255),
-	TextSub = Color3.fromRGB(157, 188, 209),
-	TextDim = Color3.fromRGB(108, 144, 170),
-	Knob = Color3.fromRGB(241, 253, 255),
-	Backdrop = Color3.fromRGB(5, 12, 22),
+Themes["Graphite"] = {
+	WindowBG = Color3.fromRGB(18, 19, 22),
+	ModalBG = Color3.fromRGB(23, 24, 28),
+	CardBG = Color3.fromRGB(27, 28, 33),
+	ViewportBG = Color3.fromRGB(21, 22, 26),
+	RowBG = Color3.fromRGB(34, 35, 41),
+	RowHoverBG = Color3.fromRGB(44, 45, 53),
+	PillBG = Color3.fromRGB(41, 42, 49),
+	PillHoverBG = Color3.fromRGB(53, 54, 62),
+	AccentTint = Color3.fromRGB(51, 53, 61),
+	Border = Color3.fromRGB(70, 72, 82),
+	RowBorder = Color3.fromRGB(51, 53, 62),
+	Divider = Color3.fromRGB(48, 50, 58),
+	Accent = Color3.fromRGB(242, 243, 247),
+	Accent2 = Color3.fromRGB(177, 185, 202),
+	AccentStrong = Color3.fromRGB(222, 226, 235),
+	OnAccent = Color3.fromRGB(20, 21, 25),
+	Online = Color3.fromRGB(141, 213, 174),
+	TextMain = Color3.fromRGB(246, 247, 250),
+	TextSub = Color3.fromRGB(180, 183, 195),
+	TextDim = Color3.fromRGB(135, 139, 154),
+	Knob = Color3.fromRGB(252, 252, 254),
+	Backdrop = Color3.fromRGB(6, 7, 9),
 }
+
+local ThemeOrder = {"Moonlit Mochi", "Soft Kitty", "Graphite"}
 
 local function New(className, props)
 	local inst = Instance.new(className)
@@ -361,7 +364,7 @@ local function CreateAutoSave(state, options)
 			if ok and value ~= nil then save.Values[key]=encode(value) end
 		end
 		local prefs={Theme=state.ThemeName,Columns=state.Columns,Alignment=state.TabAlignment,MenuKey=state.ToggleKey.Name,Configs=state.Configs,ConfigList=state.ConfigList,SelectedConfig=state.SelectedConfig}
-		if state.Winter then prefs.Snowfall=state.Winter.Snowfall;prefs.Reduced=state.Winter.Reduced end
+		prefs.Reduced = state.MotionReduced == true
 		local ok,payload=pcall(function() return HttpService:JSONEncode({Values=save.Values,Prefs=prefs}) end)
 		if not ok then return false end
 		if payload == save.Signature then return true end
@@ -396,9 +399,10 @@ function MochiUI.CreateWindow(options)
 	local initH = math.clamp(tonumber(options.Height) or 520, MIN_H, MAX_H)
 
 	local state = {
+		Lightweight = options.Lightweight ~= false,
 		Brand = tostring(options.Brand or "Mochi"),
 		Title = tostring(options.Title or options.SubTitle or "Hub"),
-		ThemeName = Themes[options.Theme] and options.Theme or "Winter Mode",
+		ThemeName = Themes[options.Theme] and options.Theme or "Moonlit Mochi",
 		Columns = math.clamp(tonumber(options.Columns) or 2, 1, 3),
 		TabAlignment = options.TabAlignment or "Left",
 		ToggleKey = options.ToggleKey or Enum.KeyCode.RightControl,
@@ -435,14 +439,28 @@ function MochiUI.CreateWindow(options)
 
 	local T = {}
 	local function LoadPalette(name)
-		local palette = Themes[name] or Themes["Winter Mode"]
-		state.ThemeName = Themes[name] and name or "Winter Mode"
+		local palette = Themes[name] or Themes["Moonlit Mochi"]
+		state.ThemeName = Themes[name] and name or "Moonlit Mochi"
 		for k, v in pairs(palette) do
 			T[k] = v
 		end
 	end
 	state.AutoSave = CreateAutoSave(state, options)
 	LoadPalette(state.ThemeName)
+
+	-- Local motion policy: explicit options override saved preferences.
+	state.MotionReduced = options.ReducedMotion
+	if state.MotionReduced == nil then state.MotionReduced = state.AutoSave.Prefs.Reduced end
+	if state.MotionReduced == nil then state.MotionReduced = state.Lightweight end
+	local BaseTween = Tween
+	local function Tween(obj, duration, props, style, dir)
+		if state.Destroyed or not obj or not obj.Parent then return nil end
+		if state.MotionReduced or duration == 0 then
+			for key, value in pairs(props) do obj[key] = value end
+			return nil
+		end
+		return BaseTween(obj, duration, props, style, dir)
+	end
 
 	local function OnTheme(fn)
 		table.insert(state.ThemeHooks, fn)
@@ -462,6 +480,23 @@ function MochiUI.CreateWindow(options)
 		table.insert(state.Connections, conn)
 		return conn
 	end
+
+	-- One pair of service listeners per window, independent of slider count.
+	local activeSlider
+	Track(UserInputService.InputChanged:Connect(function(input)
+		local drag = activeSlider
+		if not drag then return end
+		if state.Destroyed or not state.Open then activeSlider = nil; return end
+		if input == drag.Input or (drag.Input.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement) then
+			drag.Slide(input.Position.X)
+		end
+	end))
+	Track(UserInputService.InputEnded:Connect(function(input)
+		local drag = activeSlider
+		if drag and (input == drag.Input or (drag.Input.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
+			activeSlider = nil
+		end
+	end))
 
 	local function Stroke(parent, colorKey, transparency, thickness)
 		local st = New("UIStroke", {
@@ -1115,7 +1150,7 @@ function MochiUI.CreateWindow(options)
 		Position = UDim2.fromOffset(46, 23),
 		Size = UDim2.new(1, -52, 0, 14),
 		BackgroundTransparency = 1,
-		Text = "v3.4.0 · Winter",
+		Text = "v3.4.1",
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		FontFace = Fonts.Regular,
 		TextSize = 10,
@@ -1253,7 +1288,9 @@ function MochiUI.CreateWindow(options)
 			if cardEntry.Visible ~= false and cardEntry.Frame then
 				visibleCount = visibleCount + 1
 				local targetCol = ((visibleCount - 1) % cols) + 1
-				cardEntry.Frame.Parent = page.ColumnFrames[targetCol]
+				if cardEntry.Frame.Parent ~= page.ColumnFrames[targetCol] then
+					cardEntry.Frame.Parent = page.ColumnFrames[targetCol]
+				end
 				cardEntry.Frame.LayoutOrder = visibleCount
 				cardEntry.Frame.Visible = true
 			elseif cardEntry.Frame then
@@ -1688,7 +1725,7 @@ function MochiUI.CreateWindow(options)
 
 	ModalCaption("Theme", 6)
 	local HomeThemeBadgeRef
-	local ThemeSeg = ModalSegments({ "Moonlit Mochi", "Soft Kitty", "Winter Mode" }, state.ThemeName, 7, function(nextTheme)
+	local ThemeSeg = ModalSegments(ThemeOrder, state.ThemeName, 7, function(nextTheme)
 		LoadPalette(nextTheme)
 		RefreshTheme()
 		if HomeThemeBadgeRef then
@@ -2319,7 +2356,8 @@ function MochiUI.CreateWindow(options)
 	end)
 
 	local function CycleTheme()
-		local nextT = (state.ThemeName == "Moonlit Mochi") and "Soft Kitty" or "Moonlit Mochi"
+		local current = table.find(ThemeOrder, state.ThemeName) or 0
+		local nextT = ThemeOrder[(current % #ThemeOrder) + 1]
 		LoadPalette(nextT)
 		ThemeSeg.Set(nextT)
 		if HomeThemeBadgeRef then
@@ -2339,6 +2377,7 @@ function MochiUI.CreateWindow(options)
 
 	local function SetOpen(openBool)
 		state.Open = (openBool == true)
+		if not state.Open then activeSlider = nil end
 		CloseDropdown()
 		if state.Open then
 			Main.Visible = true
@@ -2600,7 +2639,9 @@ function MochiUI.CreateWindow(options)
 			Color = ColorSequence.new(T.ViewportBG, T.CardBG),
 		})
 
+		local avatarEnabled = options.AvatarPreview ~= false
 		local viewport = New("ViewportFrame", {
+			Visible = avatarEnabled,
 			Parent = vpShell,
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
@@ -2616,6 +2657,9 @@ function MochiUI.CreateWindow(options)
 		vpCam.FieldOfView = 28
 		vpCam.Parent = viewport
 		viewport.CurrentCamera = vpCam
+		if not avatarEnabled then
+			New("ImageLabel", {Parent = vpShell, Name = "StaticAvatar", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(math.max(LocalPlayer.UserId, 1)) .. "&w=420&h=420", ScaleType = Enum.ScaleType.Fit, ZIndex = 8})
+		end
 
 		local livePill = New("Frame", {
 			Parent = vpShell,
@@ -2745,7 +2789,7 @@ function MochiUI.CreateWindow(options)
 			ZIndex = 11,
 		})
 
-		do
+		if avatarEnabled then
 			local lastX, lastT = 0, 0
 			vpHit.InputBegan:Connect(function(input)
 				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -2812,6 +2856,7 @@ function MochiUI.CreateWindow(options)
 			avState.Zoom = 1.0
 		end)
 
+		if avatarEnabled then
 		task.spawn(function()
 			local targetId = LocalPlayer.UserId
 			if targetId <= 0 then
@@ -2830,6 +2875,7 @@ function MochiUI.CreateWindow(options)
 			end
 
 			if not model or state.Destroyed then
+				if model then model:Destroy() end
 				if liveText.Parent then
 					liveText.Text = "Roblox Avatar"
 				end
@@ -2902,8 +2948,9 @@ function MochiUI.CreateWindow(options)
 			end
 		end)
 
+		local lastView
 		Track(RunService.RenderStepped:Connect(function(dt)
-			if not Main.Visible or not homeRoot.Visible or not avState.Loaded then
+			if state.Destroyed or not Main.Visible or not homeRoot.Visible or not avatarCard.Visible or not avState.Loaded then
 				return
 			end
 			if not avState.Dragging then
@@ -2915,6 +2962,8 @@ function MochiUI.CreateWindow(options)
 				end
 			end
 
+			if lastView and lastView.Yaw == avState.Yaw and lastView.Zoom == avState.Zoom and lastView.Portrait == avState.Portrait then return end
+			lastView = {Yaw = avState.Yaw, Zoom = avState.Zoom, Portrait = avState.Portrait}
 			local focus = avState.Portrait and avState.HeadCenter or avState.Center
 			local baseDist = avState.Portrait and avState.PortraitDist or avState.FullDist
 			local dist = baseDist * avState.Zoom
@@ -2924,6 +2973,13 @@ function MochiUI.CreateWindow(options)
 			local camPos = focus + rot:VectorToWorldSpace(Vector3.new(0, 0, dist))
 			vpCam.CFrame = CFrame.lookAt(camPos, focus)
 		end))
+		else
+			liveText.Text = "Roblox Avatar"
+			rotateHint.Visible = false
+			zoomModeBtn.Visible = false
+			spinToggleBtn.Visible = false
+			resetViewBtn.Visible = false
+		end
 
 		local rightCol = New("ScrollingFrame", {
 			Parent = homeRoot,
@@ -4145,32 +4201,21 @@ function MochiUI.CreateWindow(options)
 					end
 				end)
 
-				local draggingSlider = false
 				local function SlideAt(screenX)
 					local left = trackBg.AbsolutePosition.X
 					local width = math.max(1, trackBg.AbsoluteSize.X)
 					local t = math.clamp((screenX - left) / width, 0, 1)
-					SetValue(minV + (maxV - minV) * t)
+					local nextValue = math.clamp(RoundToStep(minV + (maxV - minV) * t, stepV), minV, maxV)
+					if nextValue ~= val then SetValue(nextValue) end
 				end
 
 				trackHit.InputBegan:Connect(function(input)
+					if state.Destroyed or not state.Open then return end
 					if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-						draggingSlider = true
+						activeSlider = {Input = input, Slide = SlideAt}
 						SlideAt(input.Position.X)
-						local releaseConn
-						releaseConn = input.Changed:Connect(function()
-							if input.UserInputState == Enum.UserInputState.End then
-								draggingSlider = false
-								releaseConn:Disconnect()
-							end
-						end)
 					end
 				end)
-				Track(UserInputService.InputChanged:Connect(function(input)
-					if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-						SlideAt(input.Position.X)
-					end
-				end))
 
 				OnTheme(function()
 					if row.Parent then
@@ -4478,106 +4523,16 @@ function MochiUI.CreateWindow(options)
 		watchCamera()
 	end)()
 
-	state.Winter = {Snowfall = state.AutoSave.Prefs.Snowfall ~= false and options.Snowfall ~= false, Reduced = state.AutoSave.Prefs.Reduced == true or options.ReducedMotion == true, Flakes = {}, Frost = setmetatable({}, {__mode = "k"}), Clock = 0, Accumulator = 0}
-	;(function()
-		local winter = state.Winter
-		local random = Random.new(2417)
-		local layer = New("Frame", {Parent = Main, Name = "WinterSnow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, Active = false, ZIndex = 90})
-		Corner(layer, 14)
-		for i = 1, 22 do
-			local size = random:NextInteger(10, 17)
-			local dot = New("Frame", {Parent = layer, Size = UDim2.fromOffset(size,size), BackgroundTransparency = 1, Active = false, ZIndex = 90, Rotation = random:NextNumber(0,60)})
-			local opacity = random:NextNumber(.4,.72)
-			local function segment(x1,y1,x2,y2)
-				local dx,dy=(x2-x1)*size,(y2-y1)*size
-				local line=New("Frame",{Parent=dot,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale((x1+x2)/2,(y1+y2)/2),Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy),1),Rotation=math.deg(math.atan2(dy,dx)),BackgroundColor3=Color3.fromRGB(225,247,255),BackgroundTransparency=opacity,Active=false,ZIndex=90})
-				Corner(line,1)
-			end
-			for arm=0,5 do
-				local angle=math.rad(arm*60-90)
-				local ux,uy=math.cos(angle),math.sin(angle)
-				segment(.5,.5,.5+ux*.43,.5+uy*.43)
-				for _,side in ipairs({-1,1}) do
-					segment(.5+ux*.27,.5+uy*.27,.5+ux*.12-uy*side*.14,.5+uy*.12+ux*side*.14)
-				end
-			end
-			table.insert(winter.Flakes,{Node=dot,X=random:NextNumber(),Y=random:NextNumber(),Speed=random:NextNumber(.014,.032),Phase=random:NextNumber(0,6.28),Spin=random:NextNumber(-6,6)})
-		end
-		local function decorate(target)
-			local nav = target:IsA("TextButton") and target.Name:sub(1,4) == "Tab_"
-			local section = target:IsA("Frame") and target.Name:sub(1,5) == "Card_"
-			if winter.Frost[target] or not (nav or section) then return end
-			local host = target
-			if section then
-				for _, child in ipairs(target:GetChildren()) do
-					if child:IsA("Frame") and child.LayoutOrder == 1 and child.Size.Y.Offset == 28 then host = child; break end
-				end
-				if host == target then return end
-			end
-			local rng = Random.new(#target.Name * 139 + (nav and 17 or 41))
-			local frost = New("CanvasGroup", {Parent = host, Name = "WinterFrost", Position = section and UDim2.fromOffset(-13,-13) or UDim2.fromOffset(0,0), Size = section and UDim2.new(1,26,0,25) or UDim2.new(1,0,1,0), BackgroundTransparency = 1, GroupTransparency = .12, Active = false, ZIndex = host.ZIndex + 2})
-			local function grain(x,y,w,h,alpha,color,rotation)
-				local node = New("Frame", {Parent = frost, Position = UDim2.new(x[1],x[2],0,y), Size = UDim2.fromOffset(w,h), BackgroundColor3 = color, BackgroundTransparency = alpha, Rotation = rotation or 0, Active = false, ZIndex = frost.ZIndex})
-				Corner(node,math.min(w,h)/2)
-				return node
-			end
-			local snow = Color3.fromRGB(220,234,242)
-			local ice = Color3.fromRGB(145,191,214)
-			for _, right in ipairs({false,true}) do
-				local edge=New("Frame",{Parent=frost,AnchorPoint=Vector2.new(right and 1 or 0,0),Position=UDim2.new(right and 1 or 0,right and -9 or 9,0,0),Size=UDim2.new(nav and .3 or .18,0,0,2),BackgroundColor3=snow,BackgroundTransparency=.24,Active=false,ZIndex=frost.ZIndex})
-				Corner(edge,2)
-				New("UIGradient",{Parent=edge,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.35,.1),NumberSequenceKeypoint.new(.7,.4),NumberSequenceKeypoint.new(1,1)})})
-				for i=1,12 do
-					local x=rng:NextNumber(5,25)
-					local y=rng:NextNumber(3,15)
-					local size=rng:NextNumber(.65,1.3)
-					grain({right and 1 or 0,right and -x or x},y,size,size,math.clamp(.48+x/95+y/85,.6,.94),ice)
-				end
-			end
-			frost.Visible = state.ThemeName == "Winter Mode"
-			winter.Frost[target] = frost
-			if nav then
-				Track(target.MouseEnter:Connect(function() if state.ThemeName == "Winter Mode" and not winter.Reduced then Tween(frost,.22,{GroupTransparency=0}) end end))
-				Track(target.MouseLeave:Connect(function() Tween(frost,.25,{GroupTransparency=.12}) end))
-			end
-		end
-		for _, child in ipairs(Main:GetDescendants()) do decorate(child) end
-		Track(Main.DescendantAdded:Connect(function(child) task.defer(function() if not state.Destroyed and child.Parent then decorate(child) end end) end))
-		local function sync()
-			layer.Visible = state.ThemeName == "Winter Mode" and winter.Snowfall and not winter.Reduced
-			for _, frost in pairs(winter.Frost) do if frost.Parent then frost.Visible = state.ThemeName == "Winter Mode" end end
-		end
-		Track(Screen.Destroying:Connect(function()
-			if not state.Destroyed then state.AutoSave.Flush() end
-			state.Destroyed = true
-			for _, connection in ipairs(state.Connections) do connection:Disconnect() end
-		end))
-		OnTheme(sync)
-		winter.Sync = sync
-		sync()
-		Track(RunService.Heartbeat:Connect(function(dt)
-			if state.Destroyed or not Screen.Parent then layer.Visible = false; return end
-			if not state.Open or not Main.Visible or not layer.Visible then winter.Accumulator = 0; return end
-			winter.Accumulator = winter.Accumulator + dt
-			if winter.Accumulator < 1/30 then return end
-			local step = math.min(winter.Accumulator, .08)
-			winter.Accumulator = 0
-			winter.Clock = winter.Clock + step
-			for _, flake in ipairs(winter.Flakes) do
-				flake.Y = (flake.Y + step * flake.Speed) % 1
-				flake.Node.Rotation = (flake.Node.Rotation + step * flake.Spin) % 360
-				flake.Node.Position = UDim2.fromScale((flake.X + math.sin(winter.Clock * .45 + flake.Phase) * .018) % 1, flake.Y)
-			end
-		end))
-	end)()
-	function WindowAPI:SetSnowfall(enabled)
-		state.Winter.Snowfall = enabled == true
-		state.Winter.Sync()
-	end
+	-- Keep destruction cleanup independent of optional visual effects.
+	Track(Screen.Destroying:Connect(function()
+		if not state.Destroyed then state.AutoSave.Flush() end
+		state.Destroyed = true
+		activeSlider = nil
+		for _, connection in ipairs(state.Connections) do connection:Disconnect() end
+	end))
+
 	function WindowAPI:SetReducedMotion(enabled)
-		state.Winter.Reduced = enabled == true
-		if enabled then for button in pairs(state.Winter.Frost) do local scale = button:FindFirstChildOfClass("UIScale"); if scale then Tween(scale, 0, {Scale = 1}) end end end
-		state.Winter.Sync()
+		state.MotionReduced = enabled == true
 	end
 
 	function WindowAPI:Unload()
@@ -4586,6 +4541,7 @@ function MochiUI.CreateWindow(options)
 		end
 		state.AutoSave.Flush()
 		state.Destroyed = true
+		activeSlider = nil
 		CloseDropdown()
 		for _, conn in ipairs(state.Connections) do
 			pcall(function()
@@ -4598,11 +4554,17 @@ function MochiUI.CreateWindow(options)
 	end
 	WindowAPI.Destroy = WindowAPI.Unload
 	function WindowAPI:SaveSession() return state.AutoSave.Flush() end
-	Track(RunService.Heartbeat:Connect(function(dt)
+	-- Timed saves need no per-frame Heartbeat callback. Final saves stay synchronous.
+	local autoSaveInterval = math.max(.75, tonumber(options.AutoSaveInterval) or (state.Lightweight and 3 or .75))
+	local function scheduleAutoSave()
 		if state.Destroyed or not state.AutoSave.Enabled then return end
-		state.AutoSave.Elapsed=state.AutoSave.Elapsed+dt
-		if state.AutoSave.Elapsed >= .75 then state.AutoSave.Elapsed=0;state.AutoSave.Flush() end
-	end))
+		task.delay(autoSaveInterval, function()
+			if state.Destroyed then return end
+			state.AutoSave.Flush()
+			if not state.Destroyed then scheduleAutoSave() end
+		end)
+	end
+	scheduleAutoSave()
 
 	return WindowAPI
 end
