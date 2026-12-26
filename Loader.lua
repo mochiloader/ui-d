@@ -1,4 +1,4 @@
--- Mochi Hub loader. Returns the original UI API for your existing feature code.
+-- Mochi Hub loader. Returns the MochiUI API.
 assert(type(loadstring)=="function", "Mochi Hub requires loadstring support")
 local repository="mochiloader/ui-d"
 local failure="No response"
@@ -10,7 +10,7 @@ local function Compile(body)
     return nil
 end
 local ok,body=pcall(function()
-    return game:HttpGet("https://raw.githubusercontent.com/"..repository.."/main/UniversalUI.lua")
+    return game:HttpGet("https://raw.githubusercontent.com/"..repository.."/main/MochiUI.lua")
 end)
 local chunk
 if ok then chunk=Compile(body) else failure=tostring(body) end
@@ -23,7 +23,7 @@ if not chunk then
     end
     if send then
         local fetched,response=pcall(send,{
-            Url="https://api.github.com/repos/"..repository.."/contents/UniversalUI.lua",
+            Url="https://api.github.com/repos/"..repository.."/contents/MochiUI.lua",
             Method="GET",Headers={Accept="application/vnd.github.raw+json"},
         })
         if fetched and type(response)=="table" and tonumber(response.StatusCode)==200 then

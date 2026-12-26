@@ -1,12 +1,12 @@
 local rawBody,rawError,apiBody,apiStatus,apiCalls="return 'raw UI'",false,"return 'API UI'",200,0
 local game={HttpGet=function(_,url)
-    assert(url=="https://raw.githubusercontent.com/mochiloader/ui-d/main/UniversalUI.lua")
+    assert(url=="https://raw.githubusercontent.com/mochiloader/ui-d/main/MochiUI.lua")
     if rawError then error("raw host unavailable")end
     return rawBody
 end}
 local request=function(options)
     apiCalls+=1
-    assert(options.Url=="https://api.github.com/repos/mochiloader/ui-d/contents/UniversalUI.lua")
+    assert(options.Url=="https://api.github.com/repos/mochiloader/ui-d/contents/MochiUI.lua")
     assert(options.Headers.Accept=="application/vnd.github.raw+json" and not options.Headers.Authorization)
     return {StatusCode=apiStatus,Body=apiBody}
 end
