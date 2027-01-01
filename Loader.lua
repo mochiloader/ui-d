@@ -1,4 +1,3 @@
--- Mochi Hub loader. Returns the MochiUI API.
 assert(type(loadstring)=="function", "Mochi Hub requires loadstring support")
 local repository="mochiloader/ui-d"
 local failure="No response"

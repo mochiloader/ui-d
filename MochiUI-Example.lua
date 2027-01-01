@@ -14,9 +14,6 @@ local Window = MochiUI:CreateWindow({
 	Blur = true,
 })
 
--- ============================================================================
--- TAB 1: MAIN
--- ============================================================================
 local MainTab = Window:CreateTab({ Name = "Main", Icon = "crosshair" })
 local SubGeneral = MainTab:CreateSubTab("General")
 local SubExtra = MainTab:CreateSubTab("Extra")
@@ -123,9 +120,6 @@ ExtraRight:AddButton({ Title = "Success Toast", Callback = function() Window:Not
 ExtraRight:AddButton({ Title = "Warning Toast", Callback = function() Window:Notify({ Title = "Heads Up", Content = "Click any toast to dismiss early.", Type = "Warning", Duration = 3.2 }) end })
 ExtraRight:AddButton({ Title = "Error Toast", Danger = true, Callback = function() Window:Notify({ Title = "Action Blocked", Content = "Simulated error toast preview.", Type = "Error", Duration = 3.4 }) end })
 
--- ============================================================================
--- TAB 2: VISUALS
--- ============================================================================
 local VisualsTab = Window:CreateTab({ Name = "Visuals", Icon = "eye" })
 local VisLeft = VisualsTab:CreateSection("World", "Left")
 VisLeft:AddSlider({
@@ -143,15 +137,12 @@ VisLeft:AddColorPicker({
 	Callback = function(c) Lighting.OutdoorAmbient = c end,
 })
 
-local VisRight = VisualsTab:CreateSection("About Mochi v6.0", "Right")
+local VisRight = VisualsTab:CreateSection("About Mochi", "Right")
 VisRight:AddParagraph({
 	Title = "Silk Glass Edition",
-	Content = "Rebuilt around deliberate, slow Exponential & Quint Out curves, a unified single-window glass loader, calm glacial ambient mist, and the Mochi Hub • 0m Dynamic Island.",
+	Content = "Screen and world panel controls.",
 })
 
--- ============================================================================
--- TAB 3: PLAYER
--- ============================================================================
 local PlayerTab = Window:CreateTab({ Name = "Player", Icon = "user" })
 local MoveSec = PlayerTab:CreateSection("Movement", "Left")
 local moveMaster = MoveSec:AddToggle({ Title = "Enable Movement", Default = true })
@@ -181,4 +172,3 @@ moveMaster:Link(walkSlider, jumpSlider)
 
 local UtilSec = PlayerTab:CreateSection("Utilities", "Right")
 UtilSec:AddButton({ Title = "Restore Defaults", Callback = function() walkSlider.Set(16, false); jumpSlider.Set(7.2, false) end })
-
