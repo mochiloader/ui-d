@@ -53,7 +53,7 @@ local function RequestBrand(image,kind,overrides)
 end
 
 local MochiUI = {}
-MochiUI.Version = "6.2.2"
+MochiUI.Version = "6.2.3"
 
 local function makeFont(weight, style)
 	local ok, f = pcall(function()
@@ -796,8 +796,8 @@ function MochiUI:CreateWindow(options)
 	local Shadow = New("ImageLabel", {
 		Parent = WindowSurface,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 8),
-		Size = UDim2.new(1, 72, 1, 72),
+		Position = UDim2.fromScale(0.5,0.5),
+		Size = UDim2.new(1,32,1,32),
 		BackgroundTransparency = 1,
 		Image = "rbxassetid://6014261993",
 		ImageColor3 = Color3.fromRGB(0, 0, 0),
@@ -1246,7 +1246,7 @@ function MochiUI:CreateWindow(options)
 			Motion.Glide(MainCorner, 0.68, { CornerRadius = UDim.new(0, 20) })
 			Motion.Glide(WindowScale, 0.68, { Scale = fittedScale() })
 			Motion.Glide(MainCanvas, 0.52, { GroupTransparency = 0 }, Enum.EasingStyle.Quint)
-			Motion.Glide(Shadow, 0.68, { ImageTransparency = 0.42 }, Enum.EasingStyle.Quint)
+			Motion.Glide(Shadow, 0.68, { ImageTransparency = 0.84 }, Enum.EasingStyle.Quint)
 			if state.BlurEnabled then
 				Motion.Glide(BlurEffect, 0.78, { Size = state.BlurStrength }, Enum.EasingStyle.Quint)
 			end
@@ -1422,7 +1422,7 @@ function MochiUI:CreateWindow(options)
 			drag.Width=WindowSurface.Size.X.Offset;drag.Height=WindowSurface.Size.Y.Offset
 			drag.Pointer=pointer;drag.TopLeft=center-Vector2.new(drag.Width*drag.Scale/2,drag.Height*drag.Scale/2)
 		end
-		drag.Driver=New("Vector2Value",{Parent=WindowRoot,Name="ResizeDimensions",Value=Vector2.new(state.WinWidth,state.WinHeight)})
+		drag.Driver=New("Vector3Value",{Parent=WindowRoot,Name="ResizeDimensions",Value=Vector3.new(state.WinWidth,state.WinHeight,0)})
 		drag.Target=drag.Driver.Value
 		drag.Connection=drag.Driver.Changed:Connect(function(value)applyDimensions(drag,value)end)
 		resizeDrag=drag;state.Resizing=true;tintGrip(true)
@@ -1450,7 +1450,7 @@ function MochiUI:CreateWindow(options)
 			width=math.clamp(drag.Width+delta.X/drag.Scale,math.min(state.IsTouch and 280 or 620,drag.Width,maxWidth),maxWidth)
 			height=math.clamp(drag.Height+delta.Y/drag.Scale,math.min(state.IsTouch and(width<620 and 360 or 240)or 420,drag.Height,maxHeight),maxHeight)
 		end
-		drag.Target=Vector2.new(width,height)
+		drag.Target=Vector3.new(width,height,0)
 		Motion.Glide(drag.Driver,.18,{Value=drag.Target},Enum.EasingStyle.Sine)
 	end))
 	Track(UserInputService.InputEnded:Connect(function(input)
@@ -2960,7 +2960,7 @@ function MochiUI:CreateWindow(options)
 		Motion.Glide(WindowRoot, 0.78, { Position = UDim2.fromScale(0.5, 0.5) })
 		Motion.Glide(WindowScale, 0.78, { Scale = fittedScale() })
 		Motion.Glide(MainCanvas, 0.65, { GroupTransparency = 0 }, Enum.EasingStyle.Quint)
-		Motion.Glide(Shadow, 0.75, { ImageTransparency = 0.42 }, Enum.EasingStyle.Quint)
+		Motion.Glide(Shadow, 0.75, { ImageTransparency = 0.84 }, Enum.EasingStyle.Quint)
 		if state.BlurEnabled then
 			Motion.Glide(BlurEffect, 0.85, { Size = state.BlurStrength }, Enum.EasingStyle.Quint)
 		end
